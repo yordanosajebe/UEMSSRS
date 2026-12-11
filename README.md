@@ -119,13 +119,6 @@ http://localhost:8080
 
 GitHub: https://github.com/yordanosajebe/UEMSSRS
 
-## Developer
-
-**Yordanos Ajebe**
-
-Computer Engineering Student  
-Bahir Dar University
-
 ---
 
 *This project is developed as an academic software engineering project.*
