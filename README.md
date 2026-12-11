@@ -105,7 +105,7 @@ Configure your database connection and provide your database password through th
 
 On Windows, open the project directory in a terminal and execute:
 
-```powershell
+```bash
 .\mvnw.cmd spring-boot:run
 ```
 
