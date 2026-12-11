@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${pageTitle + ' | Bahir Dar University UEMSSRS'}">Notifications | Bahir Dar University UEMSSRS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}" />
+</head>
+<body>
+  <div th:replace="~{fragments/layout :: topBar}"></div>
+  <header th:replace="~{fragments/layout :: siteHeader(${activeNav})}"></header>
+
+  <div class="portal-shell">
+    <aside th:replace="~{fragments/layout :: portalSidebar(${activeNav})}"></aside>
+
+    <main class="portal-main">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title" th:text="${pageTitle}">Notifications</h1>
+          <p class="section-subtitle" th:text="${'Active alerts: ' + totalNotifications}">Active alerts</p>
+        </div>
+      </div>
+
+      <div th:if="${successMessage}" class="anon-banner" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534;" th:text="${successMessage}"></div>
+      <div th:if="${errorMessage}" class="anon-banner" style="background:#fef2f2;border-color:#fecaca;color:#991b1b;" th:text="${errorMessage}"></div>
+
+      <div class="card">
+        <div class="audit-list">
+          <div th:if="${notifications == null or notifications.isEmpty()}" class="audit-item">
+            <span>You have no active notifications.</span>
+          </div>
+          <div th:each="notif : ${notifications}" class="audit-item">
+            <div>
+              <strong style="color:var(--bdu-navy);" th:text="${notif.title}">Notification Title</strong>
+              <span th:if="${!notif.read}" class="badge badge-submitted" style="margin-left:6px;">Unread</span>
+              <div style="margin-top:4px;" th:text="${notif.message}">Notification message</div>
+              <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;" th:text="${notif.createdAt != null ? #temporals.format(notif.createdAt, 'yyyy-MM-dd HH:mm') : '—'}">2026-12-08</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0;">
+              <form th:if="${!notif.read}" th:action="@{/notifications/{id}/read(id=${notif.id})}" method="post" style="margin:0;">
+                <button type="submit" class="btn btn-outline btn-sm">Mark Read</button>
+              </form>
+              <form th:action="@{/notifications/{id}/archive(id=${notif.id})}" method="post" style="margin:0;">
+                <button type="submit" class="btn btn-outline btn-sm">Archive</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div th:if="${totalPages > 1}" style="display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:16px;">
+          <a th:if="${hasPrevious}" th:href="@{/notifications(page=${currentPage - 1})}" class="btn btn-outline btn-sm">← Previous</a>
+          <span style="font-size:0.88rem;color:var(--text-muted);" th:text="${'Page ' + (currentPage + 1) + ' of ' + totalPages}">Page 1 of 1</span>
+          <a th:if="${hasNext}" th:href="@{/notifications(page=${currentPage + 1})}" class="btn btn-outline btn-sm">Next →</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+  <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

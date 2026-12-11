@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${pageTitle + ' | Bahir Dar University UEMSSRS'}">Report Details | Bahir Dar University UEMSSRS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}" />
+</head>
+<body>
+  <div th:replace="~{fragments/layout :: topBar}"></div>
+  <header th:replace="~{fragments/layout :: siteHeader(${activeNav})}"></header>
+
+  <div class="portal-shell">
+    <aside th:replace="~{fragments/layout :: portalSidebar(${activeNav})}"></aside>
+
+    <main class="portal-main">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title" th:text="${report.title}">Report Title</h1>
+          <p class="section-subtitle" th:text="${'Report ID: ' + report.id}">Report ID</p>
+        </div>
+        <a th:href="@{/reports}" class="btn btn-outline">← Back to My Reports</a>
+      </div>
+
+      <div class="card" style="max-width:820px;">
+        <div class="grid-3" style="margin-bottom:20px;">
+          <div>
+            <div style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">Category</div>
+            <div style="font-weight:700;color:var(--bdu-navy);" th:text="${report.categoryName}">Category</div>
+          </div>
+          <div>
+            <div style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">Privacy Mode</div>
+            <div style="font-weight:700;color:var(--bdu-navy);" th:text="${report.anonymous ? 'Anonymous' : 'Confidential Identified'}">Anonymous</div>
+          </div>
+          <div>
+            <div style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">Current Status</div>
+            <div><span class="badge badge-review" th:text="${report.status}">SUBMITTED</span></div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:18px;">
+          <div style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">Submitted At</div>
+          <div style="font-size:0.92rem;color:var(--text-main);" th:text="${report.submittedAt != null ? #temporals.format(report.submittedAt, 'yyyy-MM-dd HH:mm') : '—'}">2026-12-08</div>
+        </div>
+
+        <div>
+          <div style="font-size:0.8rem;color:var(--text-muted);font-weight:600;margin-bottom:6px;">Report Description</div>
+          <div style="background:var(--bg-muted);padding:16px;border-radius:var(--r-sm);white-space:pre-wrap;font-size:0.94rem;" th:text="${report.description}">Description</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+  <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

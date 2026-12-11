@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safeguarding &amp; Privacy | Bahir Dar University UEMSSRS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+  <div th:replace="~{fragments/layout :: topBar}"></div>
+  <header th:replace="~{fragments/layout :: siteHeader('about')}"></header>
+
+  <section class="section">
+    <div class="container">
+      <div class="card" style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:28px;border-left:5px solid var(--bdu-gold);">
+        <img th:src="@{/images/bdu-logo.png}" alt="Bahir Dar University Logo" style="width:104px;height:104px;object-fit:contain;" />
+        <div style="flex:1;min-width:260px;">
+          <span class="badge badge-review" style="margin-bottom:8px;">Bahir Dar University • ባሕር ዳር ዩኒቨርሲቲ</span>
+          <h1 style="color:var(--bdu-navy);font-size:1.72rem;margin-bottom:8px;">University Ethics, Misconduct and Safeguarding Reporting System (UEMSSRS)</h1>
+          <p style="color:var(--text-muted);">
+            A confidential reporting platform for suspected harassment, discrimination, abuse, corruption, and other misconduct across Bahir Dar University campuses.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="card">
+          <h3 style="color:var(--bdu-navy);">Anonymous &amp; Confidential Identified Reports</h3>
+          <p style="color:var(--text-muted);font-size:0.9rem;margin-top:6px;">Reporters can choose anonymous submission or confidential identified submission protected under university non-retaliation rules.</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--bdu-navy);">Restricted Access for Safeguarding Officers</h3>
+          <p style="color:var(--text-muted);font-size:0.9rem;margin-top:6px;">Only authorized safeguarding and ethics officers can view assigned case details, assign investigators, and record case decisions.</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--bdu-navy);">Session &amp; CSRF Protection</h3>
+          <p style="color:var(--text-muted);font-size:0.9rem;margin-top:6px;">All portal forms and API endpoints are protected by Spring Security session isolation, BCrypt password hashing, and CSRF tokens.</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3 style="color:var(--bdu-navy);">Case Assignment &amp; Investigation Records</h3>
+          <p style="color:var(--text-muted);font-size:0.9rem;margin-top:6px;">Tracks officer assignment, investigation milestones, and documented resolution outcomes.</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--bdu-navy);">Audit Logs &amp; Privacy Safeguards</h3>
+          <p style="color:var(--text-muted);font-size:0.9rem;margin-top:6px;">Submissions, reviews, and status changes are recorded in an auditable trail while shielding personal data.</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--bdu-navy);">Covered Misconduct Areas</h3>
+          <p style="color:var(--text-muted);font-size:0.9rem;margin-top:6px;">Harassment, discrimination, abuse, corruption, academic dishonesty, and institutional safeguarding violations.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+  <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

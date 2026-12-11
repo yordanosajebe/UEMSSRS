@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+  <div th:fragment="topBar" class="top-bar">
+    <div class="container top-bar-inner">
+      <span>University Ethics, Misconduct and Safeguarding Reporting System (UEMSSRS) • Bahir Dar University</span>
+      <span class="motto-text">“Wisdom at the Source of the Blue Nile”</span>
+    </div>
+  </div>
+
+  <header th:fragment="siteHeader(activeNav)" class="site-header">
+    <div class="container nav-inner">
+      <a th:href="@{/home}" class="brand-link">
+        <img th:src="@{/images/bdu-logo.png}" alt="Bahir Dar University Logo" class="brand-logo" />
+        <div class="brand-text">
+          <div class="brand-title">Bahir Dar University • UEMSSRS</div>
+          <div class="brand-subtitle">University Ethics, Misconduct &amp; Safeguarding Reporting System</div>
+        </div>
+      </a>
+      <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primaryNav">
+        <span class="nav-toggle-bars" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+      <nav id="primaryNav" class="nav-links" aria-label="Primary Navigation">
+        <a th:href="@{/home}" class="nav-link" th:classappend="${activeNav == 'home'} ? ' active'">Home</a>
+        <a th:href="@{/about}" class="nav-link" th:classappend="${activeNav == 'about'} ? ' active'">Safeguarding &amp; Privacy</a>
+        <a th:href="@{/dashboard}" class="nav-link" sec:authorize="isAuthenticated()" th:classappend="${activeNav == 'dashboard'} ? ' active'">Dashboard</a>
+        <a th:href="@{/reports}" class="nav-link" th:classappend="${activeNav == 'reports'} ? ' active'">My Reports</a>
+        <a th:href="@{/reports/create}" class="nav-link" th:classappend="${activeNav == 'create-report'} ? ' active'">Submit Report</a>
+        <a th:href="@{/profile}" class="nav-link" sec:authorize="isAuthenticated()" th:classappend="${activeNav == 'profile'} ? ' active'">Profile</a>
+        <div class="nav-auth-actions">
+          <a th:href="@{/login}" class="btn btn-primary btn-sm" sec:authorize="!isAuthenticated()" th:classappend="${activeNav == 'login'} ? ' active'">Sign In</a>
+          <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()" style="margin:0;">
+            <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+          </form>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <aside th:fragment="portalSidebar(activeNav)" class="sidebar">
+    <div class="sidebar-profile">
+      <img th:src="@{/images/bdu-logo.png}" alt="Bahir Dar University Crest" />
+      <div>
+        <div style="font-weight:700;color:#ffffff;font-size:0.94rem;" th:text="${username ?: 'UEMSSRS Member'}">UEMSSRS Member</div>
+        <div style="font-size:0.78rem;color:#fef08a;" th:text="${userRoles != null and !userRoles.isEmpty() ? #strings.listJoin(userRoles, ', ') : 'REPORTER'}">REPORTER</div>
+      </div>
+    </div>
+    <a th:href="@{/dashboard}" class="sidebar-nav-item" th:classappend="${activeNav == 'dashboard'} ? ' active'">Dashboard</a>
+    <a th:href="@{/reports}" class="sidebar-nav-item" th:classappend="${activeNav == 'reports'} ? ' active'">My Reports</a>
+    <a th:href="@{/reports/create}" class="sidebar-nav-item" th:classappend="${activeNav == 'create-report'} ? ' active'">Submit Report</a>
+    <a th:href="@{/notifications}" class="sidebar-nav-item" th:classappend="${activeNav == 'notifications'} ? ' active'">
+      <span>Notifications</span>
+      <span class="badge badge-submitted" th:if="${unreadCount != null and unreadCount > 0}" th:text="${unreadCount}">0</span>
+    </a>
+    <a th:href="@{/profile}" class="sidebar-nav-item" th:classappend="${activeNav == 'profile'} ? ' active'">Profile Settings</a>
+    <a th:href="@{/about}" class="sidebar-nav-item">Safeguarding &amp; Privacy</a>
+  </aside>
+
+  <footer th:fragment="siteFooter" class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img th:src="@{/images/bdu-logo.png}" alt="Bahir Dar University Logo" />
+            <div>
+              <strong style="color:#ffffff;font-size:1rem;">Bahir Dar University (UEMSSRS)</strong>
+              <div style="font-size:0.82rem;color:#fef08a;">University Ethics, Misconduct &amp; Safeguarding Reporting System</div>
+            </div>
+          </div>
+          <p style="font-size:0.88rem;line-height:1.55;">
+            A confidential reporting platform for suspected harassment, discrimination, abuse, corruption, and other misconduct across Bahir Dar University.
+          </p>
+        </div>
+        <div>
+          <strong style="color:#ffffff;display:block;margin-bottom:10px;">Reporting &amp; Case Records</strong>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:0.88rem;">
+            <a th:href="@{/home}">UEMSSRS Home</a>
+            <a th:href="@{/reports/create}">Submit Anonymous / Confidential Report</a>
+            <a th:href="@{/reports}">My Submitted Reports</a>
+          </div>
+        </div>
+        <div>
+          <strong style="color:#ffffff;display:block;margin-bottom:10px;">Safeguarding &amp; Access</strong>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:0.88rem;">
+            <a th:href="@{/about}">Privacy Safeguards &amp; Officer Access</a>
+            <a th:href="@{/profile}">Member Profile</a>
+            <a th:href="@{/login}">Sign In</a>
+            <a th:href="@{/register}">Register</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Bahir Dar University • UEMSSRS (Bahir Dar, Ethiopia)</span>
+        <span>Anonymous &amp; Confidential Reporting • Audit Logs &amp; Privacy Safeguards</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

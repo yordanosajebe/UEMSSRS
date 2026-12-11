@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${pageTitle + ' | Bahir Dar University UEMSSRS'}">My Reports | Bahir Dar University UEMSSRS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}" />
+</head>
+<body>
+  <div th:replace="~{fragments/layout :: topBar}"></div>
+  <header th:replace="~{fragments/layout :: siteHeader(${activeNav})}"></header>
+
+  <div class="portal-shell">
+    <aside th:replace="~{fragments/layout :: portalSidebar(${activeNav})}"></aside>
+
+    <main class="portal-main">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title" th:text="${pageTitle}">My Reports</h1>
+          <p class="section-subtitle" th:text="${'Total records: ' + totalItems}">Total records</p>
+        </div>
+        <a th:href="@{/reports/create}" class="btn btn-primary">+ Submit Report</a>
+      </div>
+
+      <div th:if="${successMessage}" class="anon-banner" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534;" th:text="${successMessage}"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Privacy Mode</th>
+              <th>Status</th>
+              <th>Submitted</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:if="${reports == null or reports.isEmpty()}">
+              <td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">You have not submitted any reports yet.</td>
+            </tr>
+            <tr th:each="report : ${reports}">
+              <td style="font-weight:700;color:var(--bdu-navy);" th:text="${report.title}">Report Title</td>
+              <td th:text="${report.categoryName}">Category</td>
+              <td th:text="${report.anonymous ? 'Anonymous' : 'Confidential Identified'}">Anonymous</td>
+              <td><span class="badge badge-review" th:text="${report.status}">SUBMITTED</span></td>
+              <td th:text="${report.submittedAt != null ? #temporals.format(report.submittedAt, 'yyyy-MM-dd HH:mm') : '—'}">2026-12-08</td>
+              <td><a th:href="@{/reports/{id}(id=${report.id})}" class="btn btn-outline btn-sm">View Record</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div th:if="${totalPages > 1}" style="display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:16px;">
+        <a th:if="${hasPrevious}" th:href="@{/reports(page=${currentPage - 1})}" class="btn btn-outline btn-sm">← Previous</a>
+        <span style="font-size:0.88rem;color:var(--text-muted);" th:text="${'Page ' + (currentPage + 1) + ' of ' + totalPages}">Page 1 of 1</span>
+        <a th:if="${hasNext}" th:href="@{/reports(page=${currentPage + 1})}" class="btn btn-outline btn-sm">Next →</a>
+      </div>
+    </main>
+  </div>
+
+  <footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+  <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

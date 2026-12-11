@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In | Bahir Dar University UEMSSRS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+  <link rel="stylesheet" th:href="@{/css/auth.css}" />
+</head>
+<body>
+  <div th:replace="~{fragments/layout :: topBar}"></div>
+  <header th:replace="~{fragments/layout :: siteHeader('login')}"></header>
+
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <img th:src="@{/images/bdu-logo.png}" alt="Bahir Dar University Logo" class="auth-logo" />
+        <h1>Sign In to UEMSSRS</h1>
+        <p>Bahir Dar University • Ethics, Misconduct &amp; Safeguarding</p>
+      </div>
+
+      <div th:if="${param.error}" class="anon-banner" style="background:#fef2f2;border-color:#fecaca;color:#991b1b;">
+        Invalid username/email or password. Please try again.
+      </div>
+      <div th:if="${param.logout}" class="anon-banner" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534;">
+        You have been signed out safely.
+      </div>
+
+      <form th:action="@{/login}" method="post">
+        <div class="form-group">
+          <label class="form-label" for="username">Username or University Email</label>
+          <input type="text" id="username" name="username" class="form-control" placeholder="e.g. jdoe or name@bdu.edu.et" required autofocus />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" name="password" class="form-control" placeholder="Enter password" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+      </form>
+
+      <div class="auth-footer-link">
+        Need an account? <a th:href="@{/register}">Register with BDU details</a>
+      </div>
+    </div>
+  </div>
+
+  <footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+  <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
