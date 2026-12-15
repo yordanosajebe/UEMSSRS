@@ -75,6 +75,23 @@ class ApiControllersTest {
     void unauthenticatedApiRequestReturns401() throws Exception {
         mockMvc.perform(get("/api/users/me"))
                 .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(username = "alice", roles = "REPORTER")
+    void authenticatedSessionReturnsUserAndAuthorities() throws Exception {
+        User saved = new User("alice", "Alice", "Smith", "alice@university.edu", "hash");
+        ReflectionTestUtils.setField(saved, "id", UUID.randomUUID());
+        when(userRepository.findByUsernameAndEnabledTrue("alice"))
+                .thenReturn(java.util.Optional.of(saved));
+
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.authenticated").value(true))
+                .andExpect(jsonPath("$.user.username").value("alice"))
+                .andExpect(jsonPath("$.authorities[0]").value("ROLE_REPORTER"));
     }
 
     @Test

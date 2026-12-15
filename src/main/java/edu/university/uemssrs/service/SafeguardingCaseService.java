@@ -2,13 +2,16 @@ package edu.university.uemssrs.service;
 
 import edu.university.uemssrs.entity.SafeguardingCase;
 import edu.university.uemssrs.entity.CaseStatus;
+import edu.university.uemssrs.repository.CaseAssignmentRepository;
 import edu.university.uemssrs.repository.SafeguardingCaseRepository;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Year;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,11 +25,20 @@ public class SafeguardingCaseService {
     private static final int MIN_SEARCH_LENGTH = 2;
 
     private final SafeguardingCaseRepository caseRepository;
+    private final CaseAssignmentRepository caseAssignmentRepository;
 
     public SafeguardingCaseService(
             SafeguardingCaseRepository caseRepository) {
+        this(caseRepository, null);
+    }
+
+    @Autowired
+    public SafeguardingCaseService(
+            SafeguardingCaseRepository caseRepository,
+            CaseAssignmentRepository caseAssignmentRepository) {
 
         this.caseRepository = caseRepository;
+        this.caseAssignmentRepository = caseAssignmentRepository;
     }
 
     // --------------------------------------------------
@@ -260,6 +272,38 @@ public class SafeguardingCaseService {
     public long countAllCases() {
 
         return caseRepository.count();
+    }
+
+    /**
+     * Generates a unique human-readable case reference (e.g., BDU-CASE-2026-A1B2C3D4).
+     */
+    public String generateUniqueCaseReference() {
+        String year = String.valueOf(Year.now().getValue());
+        for (int attempt = 0; attempt < 10; attempt++) {
+            String suffix = UUID.randomUUID().toString()
+                    .replace("-", "")
+                    .substring(0, 8)
+                    .toUpperCase();
+            String candidate = "BDU-CASE-" + year + "-" + suffix;
+            if (!caseRepository.existsByCaseReference(candidate)) {
+                return candidate;
+            }
+        }
+        return "BDU-CASE-" + UUID.randomUUID().toString().substring(0, 12).toUpperCase();
+    }
+
+    /**
+     * Retrieves cases actively assigned to the given officer.
+     */
+    public Page<SafeguardingCase> getAssignedCasesForUser(UUID userId, Pageable pageable) {
+        if (userId == null) {
+            throw new IllegalArgumentException("User ID is required.");
+        }
+        validatePageable(pageable);
+        if (caseAssignmentRepository == null) {
+            throw new IllegalStateException("Case assignment repository is not configured.");
+        }
+        return caseAssignmentRepository.findActiveAssignedCasesByUserId(userId, pageable);
     }
 
     // --------------------------------------------------

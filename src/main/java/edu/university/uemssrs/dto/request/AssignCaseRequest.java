@@ -11,7 +11,6 @@ public class AssignCaseRequest {
     @NotNull(message = "Assigned user ID is required")
     private UUID assignedUserId;
 
-    @NotNull(message = "Role ID is required")
     private UUID roleId;
 
     @Size(max = 1000, message = "Assignment notes cannot exceed 1000 characters")

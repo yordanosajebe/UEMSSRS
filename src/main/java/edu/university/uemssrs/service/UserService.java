@@ -20,7 +20,7 @@ import java.util.UUID;
 @Transactional
 public class UserService {
 
-    private static final int MIN_PASSWORD_LENGTH = 12;
+    private static final int MIN_PASSWORD_LENGTH = 8;
     private static final int MAX_PASSWORD_LENGTH = 100;
     private static final int MAX_BCRYPT_PASSWORD_BYTES = 72;
 
@@ -57,13 +57,13 @@ public class UserService {
         String normalizedLastName = lastName.trim();
         String normalizedEmail = normalizeEmail(email);
 
-        if (userRepository.existsByUsername(normalizedUsername)) {
+        if (userRepository.existsByUsernameIgnoreCase(normalizedUsername)) {
             throw new DuplicateResourceException(
                     "Username is already registered."
             );
         }
 
-        if (userRepository.existsByEmail(normalizedEmail)) {
+        if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new DuplicateResourceException(
                     "Email address is already registered."
             );
@@ -213,7 +213,7 @@ public class UserService {
             return false;
         }
 
-        return userRepository.existsByUsername(username.trim());
+        return userRepository.existsByUsernameIgnoreCase(username.trim());
     }
 
     // Check email availability.
@@ -224,7 +224,7 @@ public class UserService {
             return false;
         }
 
-        return userRepository.existsByEmail(normalizeEmail(email));
+        return userRepository.existsByEmailIgnoreCase(normalizeEmail(email));
     }
 
     // Retrieve a user or throw an exception.
@@ -289,10 +289,10 @@ public class UserService {
         if (email == null || email.isBlank()
                 || email.trim().length() > 150
                 || !email.trim().matches(
-                "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$"
+                "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
         )) {
             throw new IllegalArgumentException(
-                    "A valid email address is required."
+                    "Please enter a valid email address."
             );
         }
 
@@ -307,7 +307,7 @@ public class UserService {
                 || password.length() > MAX_PASSWORD_LENGTH) {
 
             throw new IllegalArgumentException(
-                    "Password must contain between 12 and 100 characters."
+                    "Password must contain between 8 and 100 characters."
             );
         }
 

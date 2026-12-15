@@ -2,17 +2,23 @@ package edu.university.uemssrs.service;
 
 import edu.university.uemssrs.entity.Evidence;
 import edu.university.uemssrs.entity.EvidenceStatus;
+import edu.university.uemssrs.entity.Report;
 import edu.university.uemssrs.entity.SafeguardingCase;
 import edu.university.uemssrs.entity.User;
 
+import edu.university.uemssrs.exception.ResourceNotFoundException;
 import edu.university.uemssrs.repository.EvidenceRepository;
+import edu.university.uemssrs.repository.ReportRepository;
 import edu.university.uemssrs.repository.SafeguardingCaseRepository;
 import edu.university.uemssrs.repository.UserRepository;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -26,15 +32,30 @@ public class EvidenceService {
     private final EvidenceRepository evidenceRepository;
     private final SafeguardingCaseRepository caseRepository;
     private final UserRepository userRepository;
+    private final ReportRepository reportRepository;
+    private final EvidenceStorageService evidenceStorageService;
 
     public EvidenceService(
             EvidenceRepository evidenceRepository,
             SafeguardingCaseRepository caseRepository,
             UserRepository userRepository
     ) {
+        this(evidenceRepository, caseRepository, userRepository, null, null);
+    }
+
+    @Autowired
+    public EvidenceService(
+            EvidenceRepository evidenceRepository,
+            SafeguardingCaseRepository caseRepository,
+            UserRepository userRepository,
+            ReportRepository reportRepository,
+            EvidenceStorageService evidenceStorageService
+    ) {
         this.evidenceRepository = evidenceRepository;
         this.caseRepository = caseRepository;
         this.userRepository = userRepository;
+        this.reportRepository = reportRepository;
+        this.evidenceStorageService = evidenceStorageService;
     }
 
     // Register evidence metadata for an existing privately stored file.
@@ -103,6 +124,124 @@ public class EvidenceService {
         );
 
         return evidenceRepository.save(evidence);
+    }
+
+    /**
+     * Securely stores an uploaded file and attaches it to a safeguarding case.
+     */
+    public Evidence attachCaseEvidence(
+            UUID caseId,
+            UUID uploadedById,
+            MultipartFile file,
+            String description
+    ) {
+        validateId(caseId, "Case ID");
+        validateId(uploadedById, "Uploader ID");
+        validateDescriptionLength(description);
+
+        if (evidenceStorageService == null) {
+            throw new IllegalStateException("Evidence storage service is not configured.");
+        }
+
+        SafeguardingCase safeguardingCase = caseRepository.findById(caseId)
+                .orElseThrow(() -> new ResourceNotFoundException("Safeguarding case not found: " + caseId));
+
+        User uploadedBy = userRepository.findById(uploadedById)
+                .orElseThrow(() -> new ResourceNotFoundException("Uploading user not found: " + uploadedById));
+
+        EvidenceStorageService.StoredEvidenceFile stored = evidenceStorageService.store(file);
+
+        Evidence evidence = new Evidence();
+        evidence.setSafeguardingCase(safeguardingCase);
+        evidence.setUploadedBy(uploadedBy);
+        evidence.setOriginalFileName(stored.originalFileName());
+        evidence.setContentType(stored.contentType());
+        evidence.setFileSize(stored.fileSize());
+        evidence.setStorageKey(stored.storageKey());
+        evidence.setFileChecksum(stored.fileChecksum());
+        evidence.setDescription(normalizeDescription(description));
+
+        return evidenceRepository.save(evidence);
+    }
+
+    /**
+     * Securely stores an uploaded file and attaches it to a report (anonymous or identified).
+     * For anonymous reports, uploadedBy is kept null to preserve reporter privacy.
+     */
+    public Evidence attachReportEvidence(
+            UUID reportId,
+            UUID uploadedById,
+            MultipartFile file,
+            String description
+    ) {
+        validateId(reportId, "Report ID");
+        validateDescriptionLength(description);
+
+        if (reportRepository == null || evidenceStorageService == null) {
+            throw new IllegalStateException("Report evidence storage is not configured.");
+        }
+
+        Report report = reportRepository.findById(reportId)
+                .orElseThrow(() -> new ResourceNotFoundException("Report not found: " + reportId));
+
+        User uploadedBy = null;
+        if (!report.isAnonymous() && uploadedById != null) {
+            uploadedBy = userRepository.findById(uploadedById)
+                    .orElseThrow(() -> new ResourceNotFoundException("Uploading user not found: " + uploadedById));
+        }
+
+        EvidenceStorageService.StoredEvidenceFile stored = evidenceStorageService.store(file);
+
+        Evidence evidence = new Evidence();
+        evidence.setReport(report);
+        evidence.setUploadedBy(uploadedBy);
+        evidence.setOriginalFileName(stored.originalFileName());
+        evidence.setContentType(stored.contentType());
+        evidence.setFileSize(stored.fileSize());
+        evidence.setStorageKey(stored.storageKey());
+        evidence.setFileChecksum(stored.fileChecksum());
+        evidence.setDescription(normalizeDescription(description));
+
+        return evidenceRepository.save(evidence);
+    }
+
+    /**
+     * Retrieves all evidence attached to a report.
+     */
+    @Transactional(readOnly = true)
+    public List<Evidence> getEvidenceByReport(UUID reportId) {
+        validateId(reportId, "Report ID");
+        if (reportRepository != null && !reportRepository.existsById(reportId)) {
+            throw new ResourceNotFoundException("Report not found: " + reportId);
+        }
+        return evidenceRepository.findByReport_IdOrderByUploadedAtDesc(reportId);
+    }
+
+    /**
+     * Loads the stored evidence resource after verifying its SHA-256 checksum.
+     */
+    @Transactional(readOnly = true)
+    public Resource loadEvidenceResource(Evidence evidence) {
+        if (evidence == null) {
+            throw new ResourceNotFoundException("Evidence record not found.");
+        }
+        if (evidenceStorageService == null) {
+            throw new IllegalStateException("Evidence storage service is not configured.");
+        }
+        return evidenceStorageService.loadAsResource(
+                evidence.getStorageKey(),
+                evidence.getFileChecksum()
+        );
+    }
+
+    private void validateDescriptionLength(String description) {
+        if (description != null && description.length() > 1000) {
+            throw new IllegalArgumentException("Description cannot exceed 1000 characters.");
+        }
+    }
+
+    private String normalizeDescription(String description) {
+        return (description == null || description.isBlank()) ? null : description.trim();
     }
 
     // Find evidence by ID.

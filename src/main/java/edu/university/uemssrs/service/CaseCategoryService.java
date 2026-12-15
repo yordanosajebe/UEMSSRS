@@ -3,6 +3,7 @@ package edu.university.uemssrs.service;
 import edu.university.uemssrs.dto.mapper.CaseCategoryMapper;
 import edu.university.uemssrs.dto.response.CategoryResponse;
 import edu.university.uemssrs.entity.CaseCategory;
+import edu.university.uemssrs.exception.DuplicateResourceException;
 import edu.university.uemssrs.repository.CaseCategoryRepository;
 
 import org.springframework.data.domain.Page;
@@ -40,7 +41,7 @@ public class CaseCategoryService {
         if (caseCategoryRepository
                 .existsByNameIgnoreCase(normalizedName)) {
 
-            throw new IllegalStateException(
+            throw new DuplicateResourceException(
                     "A category with this name already exists."
             );
         }
@@ -144,7 +145,7 @@ public class CaseCategoryService {
                 .findByNameIgnoreCase(normalizedName)
                 .ifPresent(existing -> {
                     if (!existing.getId().equals(categoryId)) {
-                        throw new IllegalStateException(
+                        throw new DuplicateResourceException(
                                 "Another category already uses this name."
                         );
                     }

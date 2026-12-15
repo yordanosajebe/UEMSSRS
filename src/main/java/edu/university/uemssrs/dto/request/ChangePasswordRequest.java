@@ -10,9 +10,9 @@ public class ChangePasswordRequest {
 
     @NotBlank(message = "New password is required")
     @Size(
-            min = 12,
+            min = 8,
             max = 100,
-            message = "New password must be between 12 and 100 characters"
+            message = "New password must be between 8 and 100 characters"
     )
     private String newPassword;
 

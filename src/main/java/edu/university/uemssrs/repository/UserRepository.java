@@ -20,8 +20,14 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     // Check whether a username already exists
     boolean existsByUsername(String username);
 
+    // Check whether a username already exists (case-insensitive)
+    boolean existsByUsernameIgnoreCase(String username);
+
     // Check whether an email already exists
     boolean existsByEmail(String email);
+
+    // Check whether an email already exists (case-insensitive)
+    boolean existsByEmailIgnoreCase(String email);
 
     // Find an enabled user by username
     Optional<User> findByUsernameAndEnabledTrue(String username);

@@ -56,4 +56,10 @@ public interface EvidenceRepository
 
     // Retrieve all evidence, newest first.
     Page<Evidence> findAllByOrderByUploadedAtDesc(Pageable pageable);
+
+    // Find evidence attached to a specific report.
+    List<Evidence> findByReport_IdOrderByUploadedAtDesc(UUID reportId);
+
+    // Count evidence attached to a report.
+    long countByReport_Id(UUID reportId);
 }

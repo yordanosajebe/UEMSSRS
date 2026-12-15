@@ -1,6 +1,7 @@
 package edu.university.uemssrs.dto.response;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
 
 public class UserResponse {
@@ -12,6 +13,9 @@ public class UserResponse {
     private String email;
     private boolean enabled;
     private OffsetDateTime createdAt;
+    private String role;
+    private List<String> roles;
+    private long cases;
 
     public UserResponse() {
     }
@@ -88,5 +92,29 @@ public class UserResponse {
 
     public void setCreatedAt(OffsetDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    public List<String> getRoles() {
+        return roles;
+    }
+
+    public void setRoles(List<String> roles) {
+        this.roles = roles;
+    }
+
+    public long getCases() {
+        return cases;
+    }
+
+    public void setCases(long cases) {
+        this.cases = cases;
     }
 }

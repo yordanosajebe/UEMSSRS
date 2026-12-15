@@ -9,6 +9,7 @@ import java.util.UUID;
         name = "evidence",
         indexes = {
                 @Index(name = "idx_evidence_case", columnList = "case_id"),
+                @Index(name = "idx_evidence_report", columnList = "report_id"),
                 @Index(name = "idx_evidence_uploader", columnList = "uploaded_by_id")
         }
 )
@@ -18,14 +19,19 @@ public class Evidence {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    // Safeguarding case associated with this evidence
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "case_id", nullable = false)
+    // Safeguarding case associated with this evidence (nullable if attached directly to a report before case creation)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "case_id")
     private SafeguardingCase safeguardingCase;
 
-    // User who uploaded the evidence
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "uploaded_by_id", nullable = false)
+    // Optional report associated with this evidence
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "report_id")
+    private Report report;
+
+    // User who uploaded the evidence (nullable for anonymous report evidence attachments)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "uploaded_by_id")
     private User uploadedBy;
 
     // Original name of the uploaded file
@@ -95,6 +101,14 @@ public class Evidence {
 
     public void setSafeguardingCase(SafeguardingCase safeguardingCase) {
         this.safeguardingCase = safeguardingCase;
+    }
+
+    public Report getReport() {
+        return report;
+    }
+
+    public void setReport(Report report) {
+        this.report = report;
     }
 
     public User getUploadedBy() {

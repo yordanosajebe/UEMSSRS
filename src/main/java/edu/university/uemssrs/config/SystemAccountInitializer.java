@@ -4,11 +4,18 @@ import edu.university.uemssrs.entity.CaseCategory;
 import edu.university.uemssrs.entity.Role;
 import edu.university.uemssrs.entity.RoleName;
 import edu.university.uemssrs.entity.User;
+import edu.university.uemssrs.entity.UserRole;
 import edu.university.uemssrs.repository.CaseCategoryRepository;
 import edu.university.uemssrs.repository.RoleRepository;
 import edu.university.uemssrs.repository.UserRepository;
+import edu.university.uemssrs.repository.UserRoleRepository;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.env.Environment;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,11 +34,14 @@ import java.util.Optional;
 @Component
 public class SystemAccountInitializer implements CommandLineRunner {
 
+    private static final Logger logger = LoggerFactory.getLogger(SystemAccountInitializer.class);
+
     private static final String SYSTEM_USERNAME = "uemssrs.system";
     private static final String SYSTEM_EMAIL = "system@uemssrs.internal";
     private static final String SYSTEM_FIRST_NAME = "UEMSSRS";
     private static final String SYSTEM_LAST_NAME = "System";
     private static final int PASSWORD_RANDOM_BYTES = 48;
+    private static final int MIN_ADMIN_PASSWORD_LENGTH = 12;
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private static final Map<RoleName, String> DEFAULT_ROLE_DESCRIPTIONS = Map.of(
@@ -65,6 +75,8 @@ public class SystemAccountInitializer implements CommandLineRunner {
     private final RoleRepository roleRepository;
     private final CaseCategoryRepository caseCategoryRepository;
     private final PasswordEncoder passwordEncoder;
+    private UserRoleRepository userRoleRepository;
+    private Environment environment;
 
     public SystemAccountInitializer(
             UserRepository userRepository,
@@ -78,12 +90,21 @@ public class SystemAccountInitializer implements CommandLineRunner {
         this.passwordEncoder = passwordEncoder;
     }
 
+    @Autowired(required = false)
+    public void setOptionalDependencies(
+            ObjectProvider<UserRoleRepository> userRoleRepositoryProvider,
+            Environment environment) {
+        this.userRoleRepository = userRoleRepositoryProvider == null ? null : userRoleRepositoryProvider.getIfAvailable();
+        this.environment = environment;
+    }
+
     @Override
     @Transactional
     public void run(String... args) {
         initializeRoles();
         initializeSystemAccount();
         initializeDefaultCategories();
+        initializeEnvironmentAdministrator();
     }
 
     private void initializeRoles() {
@@ -170,6 +191,77 @@ public class SystemAccountInitializer implements CommandLineRunner {
         systemUser.setEnabled(false);
 
         userRepository.save(systemUser);
+    }
+
+    private void initializeEnvironmentAdministrator() {
+        if (environment == null || userRoleRepository == null) {
+            return;
+        }
+
+        String adminUsername = environment.getProperty("UEMSSRS_ADMIN_USERNAME");
+        String adminEmail = environment.getProperty("UEMSSRS_ADMIN_EMAIL");
+        String adminPassword = environment.getProperty("UEMSSRS_ADMIN_PASSWORD");
+        String firstName = environment.getProperty("UEMSSRS_ADMIN_FIRST_NAME", "System");
+        String lastName = environment.getProperty("UEMSSRS_ADMIN_LAST_NAME", "Administrator");
+
+        boolean hasAnyAdmin = !userRoleRepository.findByRole_NameAndActiveTrue(RoleName.SYSTEM_ADMINISTRATOR).isEmpty();
+
+        if (adminUsername == null || adminUsername.isBlank()
+                || adminEmail == null || adminEmail.isBlank()
+                || adminPassword == null || adminPassword.isBlank()) {
+            if (!hasAnyAdmin) {
+                logger.info("No active SYSTEM_ADMINISTRATOR account exists. Set UEMSSRS_ADMIN_USERNAME, UEMSSRS_ADMIN_EMAIL, and UEMSSRS_ADMIN_PASSWORD to provision an initial administrator.");
+            }
+            return;
+        }
+
+        String normalizedUsername = adminUsername.trim();
+        String normalizedEmail = adminEmail.trim().toLowerCase();
+        if (SYSTEM_USERNAME.equalsIgnoreCase(normalizedUsername) || SYSTEM_EMAIL.equalsIgnoreCase(normalizedEmail)) {
+            throw new IllegalStateException("Initial administrator cannot use reserved internal system identity.");
+        }
+        if (adminPassword.length() < MIN_ADMIN_PASSWORD_LENGTH || adminPassword.length() > 100) {
+            throw new IllegalStateException("UEMSSRS_ADMIN_PASSWORD must be between 12 and 100 characters.");
+        }
+
+        Role adminRole = roleRepository.findByName(RoleName.SYSTEM_ADMINISTRATOR)
+                .orElseThrow(() -> new IllegalStateException("SYSTEM_ADMINISTRATOR role has not been initialized."));
+        User systemUser = userRepository.findByUsername(SYSTEM_USERNAME)
+                .orElseThrow(() -> new IllegalStateException("Internal system account has not been initialized."));
+
+        User adminUser = userRepository.findByUsername(normalizedUsername)
+                .or(() -> userRepository.findByEmail(normalizedEmail))
+                .orElseGet(() -> {
+                    User created = new User(
+                            normalizedUsername,
+                            firstName.trim(),
+                            lastName.trim(),
+                            normalizedEmail,
+                            passwordEncoder.encode(adminPassword)
+                    );
+                    created.setEnabled(true);
+                    User saved = userRepository.save(created);
+                    logger.info("Provisioned initial SYSTEM_ADMINISTRATOR account for username '{}'.", saved.getUsername());
+                    return saved;
+                });
+
+        if (!adminUser.isEnabled()) {
+            adminUser.setEnabled(true);
+            userRepository.save(adminUser);
+        }
+
+        boolean alreadyAssigned = userRoleRepository.existsByUser_IdAndRole_NameAndActiveTrue(
+                adminUser.getId(),
+                RoleName.SYSTEM_ADMINISTRATOR
+        );
+        if (!alreadyAssigned) {
+            UserRole userRole = new UserRole();
+            userRole.setUser(adminUser);
+            userRole.setRole(adminRole);
+            userRole.setAssignedBy(systemUser);
+            userRole.setAssignmentReason("Initial administrator provisioning via environment configuration");
+            userRoleRepository.save(userRole);
+        }
     }
 
     private String generateSecurePassword() {

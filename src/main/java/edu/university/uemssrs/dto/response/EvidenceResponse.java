@@ -9,10 +9,12 @@ public class EvidenceResponse {
 
     private UUID id;
     private UUID caseId;
+    private UUID reportId;
     private UUID uploadedById;
     private String originalFileName;
     private String contentType;
     private Long fileSize;
+    private String fileChecksum;
     private String description;
     private OffsetDateTime uploadedAt;
     private EvidenceStatus status;
@@ -34,6 +36,14 @@ public class EvidenceResponse {
 
     public void setCaseId(UUID caseId) {
         this.caseId = caseId;
+    }
+
+    public UUID getReportId() {
+        return reportId;
+    }
+
+    public void setReportId(UUID reportId) {
+        this.reportId = reportId;
     }
 
     public UUID getUploadedById() {
@@ -66,6 +76,14 @@ public class EvidenceResponse {
 
     public void setFileSize(Long fileSize) {
         this.fileSize = fileSize;
+    }
+
+    public String getFileChecksum() {
+        return fileChecksum;
+    }
+
+    public void setFileChecksum(String fileChecksum) {
+        this.fileChecksum = fileChecksum;
     }
 
     public String getDescription() {

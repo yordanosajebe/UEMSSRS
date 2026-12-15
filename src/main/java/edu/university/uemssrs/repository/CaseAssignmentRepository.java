@@ -1,10 +1,13 @@
 package edu.university.uemssrs.repository;
 
 import edu.university.uemssrs.entity.CaseAssignment;
+import edu.university.uemssrs.entity.SafeguardingCase;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -66,6 +69,19 @@ public interface CaseAssignmentRepository
 
     // Retrieve all assignments, newest first
     Page<CaseAssignment> findAllByOrderByAssignedAtDesc(
+            Pageable pageable
+    );
+
+    // Retrieve cases actively assigned to a specific officer
+    @Query("""
+        SELECT ca.safeguardingCase
+        FROM CaseAssignment ca
+        WHERE ca.assignedUser.id = :userId
+          AND ca.active = true
+        ORDER BY ca.safeguardingCase.createdAt DESC
+        """)
+    Page<SafeguardingCase> findActiveAssignedCasesByUserId(
+            @Param("userId") UUID userId,
             Pageable pageable
     );
 }

@@ -23,7 +23,16 @@ public class EvidenceMapper {
             );
         }
 
-        if (evidence.getUploadedBy() != null) {
+        if (evidence.getReport() != null) {
+            response.setReportId(
+                    evidence.getReport().getId()
+            );
+        }
+
+        boolean isAnonymousReportEvidence = evidence.getReport() != null
+                && evidence.getReport().isAnonymous();
+
+        if (!isAnonymousReportEvidence && evidence.getUploadedBy() != null) {
             response.setUploadedById(
                     evidence.getUploadedBy().getId()
             );
@@ -32,6 +41,7 @@ public class EvidenceMapper {
         response.setOriginalFileName(evidence.getOriginalFileName());
         response.setContentType(evidence.getContentType());
         response.setFileSize(evidence.getFileSize());
+        response.setFileChecksum(evidence.getFileChecksum());
         response.setDescription(evidence.getDescription());
         response.setUploadedAt(evidence.getUploadedAt());
         response.setStatus(evidence.getStatus());

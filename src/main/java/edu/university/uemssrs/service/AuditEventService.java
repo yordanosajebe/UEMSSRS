@@ -1,6 +1,7 @@
 package edu.university.uemssrs.service;
 
 import edu.university.uemssrs.entity.AuditEvent;
+import edu.university.uemssrs.entity.User;
 import edu.university.uemssrs.repository.AuditEventRepository;
 
 import org.springframework.data.domain.Page;
@@ -212,6 +213,49 @@ public class AuditEventService {
         }
 
         return auditEventRepository.save(auditEvent);
+    }
+
+    /**
+     * Records an identified audit event with normalized lengths and optional IP address.
+     */
+    @Transactional
+    public AuditEvent recordEvent(
+            User actor,
+            String action,
+            String entityType,
+            String entityId,
+            String details,
+            String ipAddress
+    ) {
+        AuditEvent event = new AuditEvent();
+        event.setUser(actor);
+        event.setAction(truncate(action, 100));
+        event.setEntityType(truncate(entityType, 100));
+        event.setEntityId(truncate(entityId, 100));
+        event.setDetails(truncate(details, 2000));
+        event.setIpAddress(truncate(ipAddress, 45));
+        return auditEventRepository.save(event);
+    }
+
+    /**
+     * Records an anonymous privacy-shielded audit event (user and IP are deliberately omitted).
+     */
+    @Transactional
+    public AuditEvent recordAnonymousEvent(
+            String action,
+            String entityType,
+            String entityId,
+            String details
+    ) {
+        return recordEvent(null, action, entityType, entityId, details, null);
+    }
+
+    private String truncate(String value, int maxLength) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.length() <= maxLength ? trimmed : trimmed.substring(0, maxLength);
     }
 
     /**

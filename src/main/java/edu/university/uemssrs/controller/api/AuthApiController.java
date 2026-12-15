@@ -7,6 +7,8 @@ import edu.university.uemssrs.dto.response.LoginResponse;
 import edu.university.uemssrs.dto.response.UserResponse;
 import edu.university.uemssrs.entity.User;
 import edu.university.uemssrs.repository.UserRepository;
+import edu.university.uemssrs.security.ClientIpResolver;
+import edu.university.uemssrs.service.AuditEventService;
 import edu.university.uemssrs.service.RegistrationService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -15,6 +17,9 @@ import jakarta.validation.Valid;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -58,6 +63,7 @@ public class AuthApiController {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final HttpSessionCsrfTokenRepository csrfTokenRepository;
+    private final AuditEventService auditEventService;
 
     private final SecurityContextRepository securityContextRepository =
             new HttpSessionSecurityContextRepository();
@@ -72,12 +78,33 @@ public class AuthApiController {
             UserRepository userRepository,
             UserMapper userMapper,
             HttpSessionCsrfTokenRepository csrfTokenRepository) {
+        this(
+                authenticationManager,
+                registrationService,
+                userRepository,
+                userMapper,
+                csrfTokenRepository,
+                null
+        );
+    }
+
+    @Autowired
+    public AuthApiController(
+            AuthenticationManager authenticationManager,
+            RegistrationService registrationService,
+            UserRepository userRepository,
+            UserMapper userMapper,
+            HttpSessionCsrfTokenRepository csrfTokenRepository,
+            ObjectProvider<AuditEventService> auditEventServiceProvider) {
 
         this.authenticationManager = authenticationManager;
         this.registrationService = registrationService;
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.csrfTokenRepository = csrfTokenRepository;
+        this.auditEventService = auditEventServiceProvider == null
+                ? null
+                : auditEventServiceProvider.getIfAvailable();
     }
 
     @GetMapping("/csrf")
@@ -89,11 +116,49 @@ public class AuthApiController {
         return response;
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<LoginResponse> getCurrentSession(Authentication authentication) {
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getPrincipal())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        User user = userRepository
+                .findByUsernameAndEnabledTrue(authentication.getName())
+                .orElse(null);
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        List<String> authorities = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
+
+        return ResponseEntity.ok(new LoginResponse(
+                "Authenticated.",
+                true,
+                userMapper.toResponse(user),
+                authorities
+        ));
+    }
+
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(
-            @Valid @RequestBody RegisterRequest request) {
+            @Valid @RequestBody RegisterRequest request,
+            HttpServletRequest httpRequest) {
 
         User registeredUser = registrationService.register(request);
+        if (auditEventService != null) {
+            auditEventService.recordEvent(
+                    registeredUser,
+                    "USER_REGISTERED",
+                    "User",
+                    registeredUser.getId() != null ? registeredUser.getId().toString() : null,
+                    "User registered with username: " + registeredUser.getUsername(),
+                    ClientIpResolver.resolve(httpRequest)
+            );
+        }
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(userMapper.toResponse(registeredUser));
@@ -138,6 +203,17 @@ public class AuthApiController {
                     .map(GrantedAuthority::getAuthority)
                     .toList();
 
+            if (auditEventService != null) {
+                auditEventService.recordEvent(
+                        user,
+                        "USER_LOGIN_SUCCESS",
+                        "User",
+                        user.getId() != null ? user.getId().toString() : null,
+                        "Successful sign-in for username: " + user.getUsername(),
+                        ClientIpResolver.resolve(httpRequest)
+                );
+            }
+
             LoginResponse response = new LoginResponse(
                     "Login successful.",
                     true,
@@ -150,6 +226,17 @@ public class AuthApiController {
         } catch (AuthenticationException exception) {
             logger.warn("API login authentication failed: {}", exception.getClass().getSimpleName());
             securityContextHolderStrategy.clearContext();
+
+            if (auditEventService != null) {
+                auditEventService.recordEvent(
+                        null,
+                        "USER_LOGIN_FAILED",
+                        "User",
+                        null,
+                        "Failed sign-in attempt for identifier: " + request.getUsernameOrEmail().trim(),
+                        ClientIpResolver.resolve(httpRequest)
+                );
+            }
 
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("message", "Invalid username/email or password."));

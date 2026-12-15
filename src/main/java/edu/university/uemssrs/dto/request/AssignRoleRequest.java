@@ -8,13 +8,11 @@ import java.util.UUID;
 
 public class AssignRoleRequest {
 
-    @NotNull(message = "User ID is required")
     private UUID userId;
 
     @NotNull(message = "Role ID is required")
     private UUID roleId;
 
-    @NotNull(message = "Assigned by user ID is required")
     private UUID assignedById;
 
     @NotBlank(message = "Assignment reason is required")

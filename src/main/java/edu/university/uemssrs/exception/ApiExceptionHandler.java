@@ -5,6 +5,7 @@ import edu.university.uemssrs.dto.response.ApiErrorResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
@@ -104,6 +107,66 @@ public class ApiExceptionHandler {
         logger.warn("Duplicate resource: {}", message);
 
         return buildResponse(HttpStatus.CONFLICT, message, null);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(
+            DataIntegrityViolationException exception) {
+
+        String rawCause = exception.getMostSpecificCause() != null
+                ? exception.getMostSpecificCause().getMessage()
+                : "";
+        String normalizedCause = rawCause == null ? "" : rawCause.toLowerCase();
+
+        String safeMessage = "The submitted record conflicts with existing data.";
+        if (normalizedCause.contains("username")) {
+            safeMessage = "Username is already registered.";
+        } else if (normalizedCause.contains("email")) {
+            safeMessage = "Email address is already registered.";
+        }
+
+        logger.warn("Data integrity violation during API request: {}", safeMessage);
+
+        return buildResponse(HttpStatus.CONFLICT, safeMessage, null);
+    }
+
+    @ExceptionHandler(BusinessRuleException.class)
+    public ResponseEntity<ApiErrorResponse> handleBusinessRule(
+            BusinessRuleException exception) {
+
+        String message = resolveMessage(
+                exception.getMessage(),
+                "The request violates a safeguarding workflow rule."
+        );
+        logger.warn("Business rule violation: {}", message);
+
+        return buildResponse(exception.getStatus(), message, null);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleMaxUploadSize(
+            MaxUploadSizeExceededException exception) {
+
+        logger.warn("Evidence upload exceeded max size: {}", exception.getMessage());
+
+        return buildResponse(
+                HttpStatus.CONTENT_TOO_LARGE,
+                "Uploaded evidence file exceeds the maximum allowed size (10 MB).",
+                null
+        );
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ApiErrorResponse> handleMissingPart(
+            MissingServletRequestPartException exception) {
+
+        logger.warn("Missing multipart request part: {}", exception.getMessage());
+
+        return buildResponse(
+                HttpStatus.BAD_REQUEST,
+                "Required file or request part is missing.",
+                null
+        );
     }
 
     @ExceptionHandler(AccessDeniedException.class)

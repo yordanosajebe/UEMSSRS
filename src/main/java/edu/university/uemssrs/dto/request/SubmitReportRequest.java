@@ -21,6 +21,17 @@ public class SubmitReportRequest {
     @NotNull(message = "Please select a report category.")
     private UUID categoryId;
 
+    @Size(max = 20)
+    private String priority;
+
+    @Size(max = 30)
+    private String incidentDate;
+
+    @Size(max = 255)
+    private String location;
+
+    private ReporterContact reporter;
+
     public SubmitReportRequest() {
     }
 
@@ -54,5 +65,80 @@ public class SubmitReportRequest {
 
     public void setCategoryId(UUID categoryId) {
         this.categoryId = categoryId;
+    }
+
+    public String getPriority() {
+        return priority;
+    }
+
+    public void setPriority(String priority) {
+        this.priority = priority;
+    }
+
+    public String getIncidentDate() {
+        return incidentDate;
+    }
+
+    public void setIncidentDate(String incidentDate) {
+        this.incidentDate = incidentDate;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public ReporterContact getReporter() {
+        return reporter;
+    }
+
+    public void setReporter(ReporterContact reporter) {
+        this.reporter = reporter;
+    }
+
+    public static class ReporterContact {
+        @Size(max = 150)
+        private String name;
+        @Size(max = 150)
+        private String email;
+        @Size(max = 50)
+        private String phone;
+        @Size(max = 100)
+        private String role;
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public void setEmail(String email) {
+            this.email = email;
+        }
+
+        public String getPhone() {
+            return phone;
+        }
+
+        public void setPhone(String phone) {
+            this.phone = phone;
+        }
+
+        public String getRole() {
+            return role;
+        }
+
+        public void setRole(String role) {
+            this.role = role;
+        }
     }
 }

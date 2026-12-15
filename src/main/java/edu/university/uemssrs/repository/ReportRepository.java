@@ -88,4 +88,10 @@ public interface ReportRepository extends JpaRepository<Report, UUID> {
 
     // Count anonymous reports
     long countByAnonymousTrue();
+
+    // Find a report by its unique human-readable reference
+    Optional<Report> findByReportReference(String reportReference);
+
+    // Check whether a report reference already exists
+    boolean existsByReportReference(String reportReference);
 }
