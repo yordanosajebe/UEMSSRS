@@ -1,0 +1,311 @@
+
+.admin-cases-page {
+  padding: 30px;
+  min-width: 0;
+  background: #f7f9fc;
+  min-height: 100vh;
+  color: #20364d;
+}
+
+.admin-cases-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.admin-cases-eyebrow {
+  color: #1a6ec4;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.admin-cases-header h1 {
+  margin: 8px 0;
+  font-size: 29px;
+}
+
+.admin-cases-header p,
+.admin-cases-panel-heading p {
+  color: #78889a;
+  font-size: 14px;
+  margin: 0;
+}
+
+.admin-cases-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 17px;
+  margin-bottom: 25px;
+}
+
+.admin-cases-stat {
+  background: white;
+  border: 1px solid #e9edf2;
+  border-radius: 11px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.admin-cases-icon {
+  width: 45px;
+  height: 45px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+}
+
+.admin-cases-icon.blue {
+  background: #e8f1ff;
+  color: #3478d4;
+}
+
+.admin-cases-icon.orange {
+  background: #fff1df;
+  color: #d88a27;
+}
+
+.admin-cases-icon.purple {
+  background: #f0eaff;
+  color: #8061c8;
+}
+
+.admin-cases-icon.green {
+  background: #e3f7ee;
+  color: #1a6ec4;
+}
+
+.admin-cases-stat span {
+  font-size: 12px;
+  color: #78889a;
+}
+
+.admin-cases-stat h2 {
+  font-size: 24px;
+  margin: 5px 0 0;
+}
+
+.admin-cases-panel {
+  background: white;
+  border: 1px solid #e9edf2;
+  border-radius: 12px;
+  padding: 23px;
+}
+
+.admin-cases-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.admin-cases-panel-heading h2 {
+  font-size: 19px;
+  margin: 0 0 6px;
+}
+
+.admin-cases-count {
+  background: #e9f6f1;
+  color: #218465;
+  padding: 8px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-cases-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.admin-cases-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 230px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #dce4ec;
+  border-radius: 7px;
+  color: #8492a2;
+}
+
+.admin-cases-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 13px;
+}
+
+.admin-cases-filters > select {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #dce4ec;
+  border-radius: 7px;
+  background: white;
+  color: #40566b;
+}
+
+.admin-cases-table-wrapper {
+  overflow-x: auto;
+}
+
+.admin-cases-table {
+  width: 100%;
+  min-width: 950px;
+  border-collapse: collapse;
+}
+
+.admin-cases-table th {
+  background: #f7f9fb;
+  color: #718096;
+  font-size: 11px;
+  text-align: left;
+  padding: 15px 12px;
+  white-space: nowrap;
+}
+
+.admin-cases-table td {
+  padding: 16px 12px;
+  border-bottom: 1px solid #edf1f5;
+  font-size: 13px;
+}
+
+.admin-cases-table td strong {
+  display: block;
+  font-size: 13px;
+  color: #2d4358;
+}
+
+.admin-cases-table td small {
+  display: block;
+  color: #8492a2;
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.admin-case-reference {
+  color: #267eaa !important;
+}
+
+.admin-case-priority,
+.admin-case-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-case-priority.high {
+  background: #fde9e9;
+  color: #c43d3d;
+}
+
+.admin-case-priority.medium {
+  background: #fff2df;
+  color: #bb781d;
+}
+
+.admin-case-priority.low {
+  background: #e8f1ff;
+  color: #3972b8;
+}
+
+.admin-case-status.pending {
+  background: #fff2df;
+  color: #bb781d;
+}
+
+.admin-case-status.investigation {
+  background: #e9eaff;
+  color: #5559b8;
+}
+
+.admin-case-status.resolved {
+  background: #e2f6eb;
+  color: #268052;
+}
+
+.admin-case-assignment {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #718096;
+}
+
+.admin-case-assignment select {
+  max-width: 145px;
+  padding: 7px;
+  border: 1px solid #dce4ec;
+  border-radius: 6px;
+  background: white;
+  font-size: 11px;
+}
+
+.admin-case-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  color: #218465;
+  font-weight: 700;
+}
+
+.admin-case-view:hover {
+  color: #14664d;
+}
+
+.admin-cases-empty {
+  text-align: center;
+  color: #8492a2;
+  padding: 35px !important;
+}
+
+.admin-cases-footer {
+  color: #8492a2;
+  font-size: 12px;
+  padding-top: 17px;
+}
+
+@media (max-width: 1000px) {
+  .admin-cases-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-cases-page {
+    padding: 16px;
+  }
+
+  .admin-cases-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-cases-panel {
+    padding: 13px;
+  }
+
+  .admin-cases-panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .admin-cases-filters {
+    flex-direction: column;
+  }
+
+  .admin-cases-search {
+    min-width: 0;
+  }
+}

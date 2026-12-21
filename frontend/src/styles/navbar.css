@@ -1,0 +1,60 @@
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.university-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #ffffff;
+  padding: 2px;
+  border: 2px solid #f2a900;
+  box-shadow: 0 3px 10px rgba(7, 30, 56, 0.35);
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.brand-text h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.brand-text span {
+  margin-top: 3px;
+  font-size: 12px;
+  color: #ffd773;
+}
+
+/* Officer Login Button */
+.nav-login-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 22px;
+  margin-left: 10px;
+  background-color: #f2a900;
+  color: #071e38 !important;
+  border: 1px solid #f2a900;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 700;
+  transition: all 0.25s ease;
+}
+
+.nav-login-button:hover,
+.nav-login-button.active {
+  background-color: #d89600;
+  border-color: #d89600;
+  color: #071e38 !important;
+}

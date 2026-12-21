@@ -1,53 +1,37 @@
-HELP.md
-target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### VS Code ###
-.vscode/
-# Environment variables and secrets
+﻿# Environment variables and secrets
 .env
 .env.*
 !.env.example
+**/.env
+**/.env.*
 
-# Maven build output
-target/
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Java / Maven build output
 **/target/
-# Local error logs
-startup-error.txt
+*.class
+
+# Node.js dependencies
+**/node_modules/
+
+# Frontend build output
+**/dist/
+
+# Logs
 *.log
 
-# Environment variables and secrets
-.env
-.env.*
-!.env.example
+# Operating system files
+.DS_Store
+Thumbs.db
 
-# Maven build output
-target/
-**/target/
+# Local database files
+*.db
+*.sqlite
+
+# Private uploaded evidence
+backend/uploads/
+
+# Local startup error logs
+backend/startup-error.txt

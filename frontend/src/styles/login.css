@@ -1,0 +1,223 @@
+/* =========================
+   BAHIR DAR UNIVERSITY LOGIN STYLES
+========================= */
+
+.login-brand {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.login-bdu-logo {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  border-radius: 50%;
+  border: 2px solid #f2a900;
+  background: #f4f7fc;
+  padding: 4px;
+  display: block;
+  margin: 0 auto 10px;
+}
+
+.login-brand-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0b2d52;
+  letter-spacing: 0.3px;
+}
+
+.login-page {
+  min-height: 75vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 45px 20px;
+  background:
+    radial-gradient(circle at 12% 15%, rgba(26, 110, 196, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 88% 85%, rgba(242, 169, 0, 0.1) 0%, transparent 45%),
+    #f4f7fc;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 460px;
+  padding: 38px;
+  background: #ffffff;
+  border: 1px solid #dce5f0;
+  border-top: 5px solid #0b2d52;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(11, 45, 82, 0.1);
+}
+
+.login-icon {
+  width: 66px;
+  height: 66px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1a6ec4;
+  background: #e9f2fc;
+  border: 2px solid #f2a900;
+  border-radius: 50%;
+}
+
+.login-container h1 {
+  margin: 0;
+  color: #0b2d52;
+  text-align: center;
+  font-size: 28px;
+}
+
+.login-subtitle {
+  margin: 12px 0 25px;
+  color: #5b6d82;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.login-security {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px;
+  margin-bottom: 25px;
+  color: #0b2d52;
+  background: #e9f2fc;
+  border-left: 4px solid #1a6ec4;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.login-security svg {
+  flex-shrink: 0;
+  color: #1a6ec4;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.login-field label {
+  color: #0f2744;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.login-input-wrapper {
+  min-height: 49px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 13px;
+  border: 1px solid #ced9e6;
+  border-radius: 8px;
+  color: #73869c;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.login-input-wrapper:focus-within {
+  border-color: #1a6ec4;
+  box-shadow: 0 0 0 3px rgba(26, 110, 196, 0.14);
+}
+
+.login-input-wrapper input {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #0f2744;
+  font-size: 14px;
+}
+
+.login-input-wrapper input::placeholder {
+  color: #9ba9ba;
+}
+
+.password-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border: none;
+  background: transparent;
+  color: #5b6d82;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  color: #1a6ec4;
+}
+
+.login-message {
+  padding: 12px;
+  color: #7c5100;
+  background: #fff7e0;
+  border: 1px solid #f4d275;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.login-submit {
+  min-height: 49px;
+  margin-top: 3px;
+  border: none;
+  border-bottom: 3px solid #f2a900;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #0b2d52 0%, #1a6ec4 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.login-submit:hover {
+  filter: brightness(1.06);
+}
+
+.login-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 25px;
+  padding-top: 19px;
+  border-top: 1px solid #edf0f4;
+  color: #6b7c90;
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.login-footer svg {
+  flex-shrink: 0;
+  color: #1a6ec4;
+}
+
+@media (max-width: 500px) {
+  .login-page {
+    padding: 25px 14px;
+  }
+
+  .login-container {
+    padding: 27px 20px;
+  }
+
+  .login-container h1 {
+    font-size: 24px;
+  }
+}

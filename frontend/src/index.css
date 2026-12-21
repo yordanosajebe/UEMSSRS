@@ -1,0 +1,185 @@
+/* ═══════════════════════════════════════════════════════
+   BAHIR DAR UNIVERSITY — UEMSSRS GLOBAL DESIGN TOKENS
+   Official BDU colors:
+     Navy  #0b2d52   Gold  #f2a900   Royal Blue  #1a6ec4
+   ═══════════════════════════════════════════════════════ */
+
+:root {
+  /* ── BDU Brand Palette ───────────────────────── */
+  --bdu-navy:         #0b2d52;
+  --bdu-navy-dark:    #071e38;
+  --bdu-navy-light:   #1e3a5f;
+  --bdu-royal:        #1a6ec4;
+  --bdu-royal-dark:   #135499;
+  --bdu-royal-soft:   #e9f2fc;
+  --bdu-royal-mid:    #2a7fd4;
+  --bdu-gold:         #f2a900;
+  --bdu-gold-hover:   #d89600;
+  --bdu-gold-soft:    #fff7e0;
+  --bdu-gold-border:  #f4c84a;
+  --bdu-emerald:      #1b7f5c;
+  --bdu-emerald-soft: #e7f5ef;
+
+  /* ── Neutrals ────────────────────────────────── */
+  --bdu-bg:        #f4f7fc;
+  --bdu-surface:   #ffffff;
+  --bdu-border:    #dce5f0;
+  --bdu-ink:       #0f2744;
+  --bdu-muted:     #5b6d82;
+  --bdu-subtle:    #8996a5;
+
+  /* ── Semantic ────────────────────────────────── */
+  --color-success: #1b7f5c;
+  --color-warning: #b45309;
+  --color-danger:  #dc2626;
+  --color-info:    #1a6ec4;
+
+  /* ── Typography ──────────────────────────────── */
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--bdu-ink);
+  background: var(--bdu-bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Reset ───────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bdu-bg);
+  color: var(--bdu-ink);
+}
+
+#root {
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* ── Headings ────────────────────────────────────── */
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: var(--bdu-ink);
+  line-height: 1.2;
+}
+
+h1 { font-size: clamp(26px, 4vw, 44px); font-weight: 800; }
+h2 { font-size: clamp(20px, 2.5vw, 30px); font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+
+p { line-height: 1.65; }
+
+/* ── Layout helpers ──────────────────────────────── */
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  flex: 1;
+}
+
+/* ── Shared UI components ────────────────────────── */
+.ui-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  background: var(--bdu-navy);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+.ui-btn-primary:hover {
+  background: var(--bdu-royal);
+  transform: translateY(-1px);
+}
+
+.ui-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--bdu-border);
+  background: #fff;
+  color: var(--bdu-ink);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.ui-btn-secondary:hover {
+  border-color: var(--bdu-royal);
+  background: var(--bdu-royal-soft);
+}
+
+/* Officer / Admin portal header actions row */
+.ui-portal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Spinner */
+.ui-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--bdu-border);
+  border-top-color: var(--bdu-royal);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 0 auto 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Guard / Loading screen */
+.ui-guard-screen {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bdu-bg);
+}
+.ui-guard-card {
+  text-align: center;
+  padding: 40px;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid var(--bdu-border);
+  box-shadow: 0 8px 24px rgba(11,45,82,0.08);
+  color: var(--bdu-muted);
+}
